@@ -1,35 +1,33 @@
-# SPIRA
+<div align="center">
+  # SPIRA
+  ## Source or Prefix? Retaining What Helps the Target in Autoregressive 3D Medical Image Translation
 
-## Source or Prefix? Retaining What Helps the Target in Autoregressive 3D Medical Image Translation
+  <p>
+    <!-- Add the arXiv link when available. -->
+    <img src="https://img.shields.io/badge/ARXIV-COMING%20SOON-238b7a?style=for-the-badge&labelColor=555555" alt="arXiv: coming soon">
+    <a href="https://spira-project.github.io/">
+      <img src="https://img.shields.io/badge/PROJECT%20PAGE-WEBSITE-4f70c9?style=for-the-badge&labelColor=555555" alt="Project page">
+    </a>
+    <a href="https://github.com/JK-Liu7/SPIRA/blob/main/LICENSE">
+      <img src="https://img.shields.io/badge/LICENSE-Apache%202.0-8059bd?style=for-the-badge&labelColor=555555" alt="License: Apache 2.0">
+    </a>
+  </p>
+  
+  [Junkai Liu](https://scholar.google.com/citations?user=w6XeRtAAAAAJ)<sup>1</sup>,
+  [Anghong Du](https://scholar.google.com/citations?user=TMRAu_kAAAAJ)<sup>1</sup>,
+  [Xiyuan Wang](https://openreview.net/profile?id=~Xiyuan_Wang4)<sup>2</sup>,
+  [Le Zhang](https://scholar.google.com/citations?hl=en&user=gpbEdHEAAAAJ)<sup>1</sup>
+  
+  <sup>1</sup>School of Engineering, University of Birmingham<br>
+  <sup>2</sup>School of Biological Science and Medical Engineering, Southeast University
+  
+  **SPIRA** (**Source-Prefix Influence-aware Residual Autoregression**) learns **how much target-prefix correction to retain** for source-conditioned **3D medical image translation**, balancing a fixed anatomical source with evolving target-side context.
 
-[Junkai Liu](https://scholar.google.com/citations?user=w6XeRtAAAAAJ)<sup>1</sup>,
-[Anghong Du](https://scholar.google.com/citations?user=TMRAu_kAAAAJ)<sup>1</sup>,
-[Xiyuan Wang](https://openreview.net/profile?id=~Xiyuan_Wang4)<sup>2</sup>,
-[Le Zhang](https://scholar.google.com/citations?hl=en&user=gpbEdHEAAAAJ)<sup>1</sup>
+</div>
 
-<sup>1</sup>School of Engineering, University of Birmingham<br>
-<sup>2</sup>School of Biological Science and Medical Engineering, Southeast University
-
-**SPIRA** (**Source-Prefix Influence-aware Residual Autoregression**) learns **how much target-prefix correction to retain** for source-conditioned **3D medical image translation**, balancing a fixed anatomical source with evolving target-side context.
-
-<a id="resources"></a>
-
-## 🔗 Resources
-
-<p align="center">
-  <!-- Add the arXiv link when available. -->
-  <img src="https://img.shields.io/badge/ARXIV-COMING%20SOON-238b7a?style=for-the-badge&labelColor=555555" alt="arXiv: coming soon">
-  <a href="https://spira-project.github.io/">
-    <img src="https://img.shields.io/badge/PROJECT%20PAGE-WEBSITE-4f70c9?style=for-the-badge&labelColor=555555" alt="Project page">
-  </a>
-  <a href="https://github.com/JK-Liu7/SPIRA/blob/main/LICENSE">
-    <img src="https://img.shields.io/badge/LICENSE-Apache%202.0-8059bd?style=for-the-badge&labelColor=555555" alt="License: Apache 2.0">
-  </a>
-</p>
 
 ## 📑 Table of Contents
 
-- [🔗 Resources](#resources)
 - [🔎 Overview](#overview)
 - [💡 Highlights](#highlights)
 - [📊 Experimental Scope](#experimental-scope)

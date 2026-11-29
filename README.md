@@ -1,118 +1,125 @@
 # SPIRA
 
-**SPIRA** (**Source-Prefix Influence-aware Residual Autoregression**) is a source-conditioned autoregressive framework for **3D medical image translation**.
+## Source or Prefix? Retaining What Helps the Target in Autoregressive 3D Medical Image Translation
 
-Our core idea is to view autoregressive translation as a **source–prefix balance** problem. The source provides a fixed, spatially aligned anatomical anchor, while the generated target prefix provides evolving target-side context. Instead of always using the full prefix correction, SPIRA learns how much of that correction should be retained for each target region.
+[Junkai Liu](https://scholar.google.com/citations?user=w6XeRtAAAAAJ)<sup>1</sup>,
+[Anghong Du](https://scholar.google.com/citations?user=TMRAu_kAAAAJ)<sup>1</sup>,
+[Xiyuan Wang](https://openreview.net/profile?id=~Xiyuan_Wang4)<sup>2</sup>,
+[Le Zhang](https://scholar.google.com/citations?hl=en&user=gpbEdHEAAAAJ)<sup>1</sup>
+
+<sup>1</sup>School of Engineering, University of Birmingham<br>
+<sup>2</sup>School of Biological Science and Medical Engineering, Southeast University
+
+**SPIRA** (**Source-Prefix Influence-aware Residual Autoregression**) learns **how much target-prefix correction to retain** for source-conditioned **3D medical image translation**, balancing a fixed anatomical source with evolving target-side context.
+
+<a id="resources"></a>
+
+## 🔗 Resources
 
 <p align="center">
-  <img src="assets/teaser.png" alt="SPIRA teaser" width="800">
+  <!-- Add the arXiv link when available. -->
+  <img src="https://img.shields.io/badge/ARXIV-COMING%20SOON-238b7a?style=for-the-badge&labelColor=555555" alt="arXiv: coming soon">
+  <a href="https://spira-project.github.io/">
+    <img src="https://img.shields.io/badge/PROJECT%20PAGE-WEBSITE-4f70c9?style=for-the-badge&labelColor=555555" alt="Project page">
+  </a>
+  <a href="https://github.com/JK-Liu7/SPIRA/blob/main/LICENSE">
+    <img src="https://img.shields.io/badge/LICENSE-Apache%202.0-8059bd?style=for-the-badge&labelColor=555555" alt="License: Apache 2.0">
+  </a>
 </p>
 
-SPIRA follows three simple ideas:
+## 📑 Table of Contents
 
-- 🧭 **Separate source and prefix influence**, by comparing source-only and full-prefix predictions
-- ↩️ **Retract harmful or unnecessary corrections**, using a target-aware maximal zero-regret oracle during training
-- 🎯 **Distill the oracle decision**, so a lightweight gate can adaptively balance source and prefix information at inference
+- [🔗 Resources](#resources)
+- [🔎 Overview](#overview)
+- [💡 Highlights](#highlights)
+- [📊 Experimental Scope](#experimental-scope)
+- [🗂️ Data Preparation](#data-preparation)
+- [🛠️ Usage](#usage)
+- [📜 License](#license)
+- [🙏 Acknowledgements](#acknowledgements)
+- [📮 Contact](#contact)
+- [🔗 Citation](#citation)
 
-By selectively retaining target-useful prefix information, SPIRA improves autoregressive 3D medical image translation across multiple modalities and datasets.
+<a id="overview"></a>
 
 ## 🔎 Overview
 
-In source-conditioned autoregressive translation, the source volume already provides rich patient-specific anatomy, while the target prefix contributes additional target-side information. However, the usefulness of this prefix correction varies across regions, and a large prediction change does not necessarily mean that the correction is useful.
+Translating between 3D medical imaging modalities requires preserving patient anatomy while recovering target-specific properties. The source volume provides a fixed, spatially aligned anatomical anchor; previously generated target blocks supply an evolving prefix. Their relative usefulness varies across regions.
 
-SPIRA explicitly models this difference and performs **token-wise selective prefix retraction**.
+**A strong correction is not always a useful correction.** How much the prefix changes a prediction (**effect**) does not tell us whether that change helps the true target (**utility**). Even a useful correction may not need to be retained in full.
 
 <p align="center">
-  <img src="assets/framework.png" alt="SPIRA framework" width="800">
+  <img src="assets/teaser.png" alt="SPIRA teaser: balancing source anatomy and target-prefix context" width="800">
 </p>
 
-## 💡 Key Ideas
+SPIRA compares source-only and full-prefix logits from a shared predictor to isolate the **prefix correction**. During training, a target-aware oracle identifies the largest removable portion without increasing local target loss relative to the full-prefix prediction. A lightweight gate learns to match the oracle's predictive distribution and scales the correction token by token during generation, using only the source and generated prefix.
+
+<p align="center">
+  <img src="assets/framework.png" alt="SPIRA framework: shared predictor, maximal zero-regret oracle, and correction-aware gate" width="800">
+</p>
+
+See the [project page](https://spira-project.github.io/) for an interactive method walkthrough, qualitative comparisons, and detailed results.
+
+<a id="highlights"></a>
+
+## 💡 Highlights
 
 <table>
   <thead>
     <tr>
-      <th align="left" width="34%">Component</th>
+      <th align="left" width="34%">Highlight</th>
       <th align="left">Description</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td>🧩 <b>Source–Prefix Decomposition</b></td>
-      <td>Uses the same autoregressive predictor with and without the visible target prefix. Their difference defines the current prefix correction beyond the source-only prediction.</td>
+      <td>Uses one shared predictor with and without the visible target prefix. The logit difference isolates the prefix correction beyond the source-only prediction.</td>
     </tr>
     <tr>
       <td>↩️ <b>Maximal Zero-Regret Retraction</b></td>
-      <td>During training, a ground-truth oracle finds the largest portion of the prefix correction that can be removed without increasing the current target loss.</td>
+      <td>A target-aware training oracle finds the largest removable portion of each correction without increasing local target loss relative to the full-prefix prediction at the current state.</td>
     </tr>
     <tr>
       <td>🎯 <b>Correction-Aware Gate</b></td>
-      <td>A lightweight token-wise gate distills the oracle predictive distribution and predicts the retraction amount without access to the target at inference.</td>
-    </tr>
-  </tbody>
-</table>
-
-Together, these components let SPIRA adapt the source–prefix balance to local prediction needs instead of applying one fixed prefix strength everywhere.
-
-## ✨ Features
-
-<table>
-  <thead>
-    <tr>
-      <th align="left" width="34%">Feature</th>
-      <th align="left">Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>🧠 <b>3D blockwise autoregression</b></td>
-      <td>Generates volumetric latent blocks sequentially with a source-conditioned autoregressive Transformer.</td>
+      <td>A lightweight token-wise gate matches the oracle predictive distribution, adapting the source–prefix balance to each region using correction-aware features.</td>
     </tr>
     <tr>
-      <td>📍 <b>Token-wise control</b></td>
-      <td>Predicts local retraction amounts instead of sharing one global source–prefix balance across the volume.</td>
-    </tr>
-    <tr>
-      <td>⚖️ <b>Utility-aware retraction</b></td>
-      <td>Distinguishes how much a prefix correction changes the prediction from whether that change helps the target.</td>
-    </tr>
-    <tr>
-      <td>🚫 <b>GT-free inference</b></td>
+      <td>🎯 <b>GT-Free Inference</b></td>
       <td>The target-aware oracle is used only during training; inference relies only on source and generated-prefix features.</td>
     </tr>
     <tr>
-      <td>🧊 <b>VidTok-FSQ latent space</b></td>
-      <td>Uses a frozen non-causal VidTok-FSQ tokenizer with cached discrete 3D latent representations.</td>
+      <td>🧊 <b>3D Latent Autoregression</b></td>
+      <td>Generates volumetric latent blocks sequentially with a source-conditioned Transformer in a frozen, non-causal VidTok-FSQ latent space.</td>
     </tr>
     <tr>
-      <td>🪟 <b>Whole-volume generation</b></td>
+      <td>🪟 <b>Whole-Volume Generation</b></td>
       <td>Supports full-volume or sliding-window autoregressive inference with KV caching.</td>
     </tr>
   </tbody>
 </table>
 
+<a id="experimental-scope"></a>
+
 ## 📊 Experimental Scope
 
 SPIRA is evaluated on **8 translation tasks across 3 datasets**.
 
-**BraTS 2024**
-- T1n → T1c
-- T1c → T1n
-- T2w → T2f
-- T2f → T1c
-
-**SynthRAD 2025**
-- MRI → CT
-- CBCT → CT
-
-**AutoPET**
-- CT → PET
-- PET → CT
+| Dataset | Translation tasks | Access |
+| --- | --- | --- |
+| **BraTS 2024** | T1n → T1c; T1c → T1n; T2w → T2f; T2f → T1c | [Synapse](https://www.synapse.org/Synapse:syn53708249/wiki/626323) |
+| **SynthRAD 2025** | MRI → CT; CBCT → CT | [Challenge website](https://synthrad2025.grand-challenge.org/synthrad2025/) |
+| **AutoPET** | CT → PET; PET → CT | [AutoPET III](https://autopet-iii.grand-challenge.org/) |
 
 The experiments evaluate translation quality using metrics including **PSNR, SSIM, LPIPS, and FID**, together with ROI reconstruction, statistical analysis, and downstream segmentation evaluation.
 
+Mechanistic analyses examine the utility–effect gap, agreement with the training oracle, and how selective retraction improves free-running generation.
+
+<a id="data-preparation"></a>
+
 ## 🗂️ Data Preparation
 
-Download the corresponding public datasets and prepare separate training and validation JSON datalists. Each entry describes one modality of one case, for example:
+Download the datasets through the links [above](#experimental-scope) and prepare separate training and validation JSON datalists. Each entry describes one modality of one case, for example:
 
 ```json
 [
@@ -132,6 +139,8 @@ Download the corresponding public datasets and prepare separate training and val
 ```
 
 All modalities from the same case should be spatially registered to the same grid. Update the corresponding YAML files in `configs/` with the dataset paths, modality pair, and tokenizer checkpoint.
+
+<a id="usage"></a>
 
 ## 🛠️ Usage
 
@@ -180,3 +189,27 @@ python spira_ar/infer_spira.py \
   --use-ema \
   --output-dir outputs/brats24/predictions
 ```
+
+<a id="license"></a>
+
+## 📜 License
+
+SPIRA's source code is released under the [Apache License 2.0](https://github.com/JK-Liu7/SPIRA/blob/main/LICENSE). Third-party components retain their respective licenses.
+
+<a id="acknowledgements"></a>
+
+## 🙏 Acknowledgements
+
+Our implementation builds on [MONAI](https://github.com/Project-MONAI/MONAI), [VidTok](https://github.com/microsoft/VidTok), and [LlamaGen](https://github.com/FoundationVision/LlamaGen). We thank their authors and contributors for sharing the code and tools that supported this work.
+
+<a id="contact"></a>
+
+## 📮 Contact
+
+For help with SPIRA, suggestions, or potential research collaborations, please contact Junkai Liu at [jxl1920@student.bham.ac.uk](mailto:jxl1920@student.bham.ac.uk) or [liujk1997@gmail.com](mailto:liujk1997@gmail.com). You can also [open an issue](https://github.com/JK-Liu7/SPIRA/issues) for implementation questions and bug reports.
+
+<a id="citation"></a>
+
+## 🔗 Citation
+
+<!-- Add the BibTeX entry when available. -->

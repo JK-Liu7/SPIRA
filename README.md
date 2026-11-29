@@ -1,13 +1,13 @@
 <div align="center">
+  
   # SPIRA
+  
   ## Source or Prefix? Retaining What Helps the Target in Autoregressive 3D Medical Image Translation
 
   <p>
     <!-- Add the arXiv link when available. -->
     <img src="https://img.shields.io/badge/ARXIV-COMING%20SOON-238b7a?style=for-the-badge&labelColor=555555" alt="arXiv: coming soon">
-    <a href="https://spira-project.github.io/">
-      <img src="https://img.shields.io/badge/PROJECT%20PAGE-WEBSITE-4f70c9?style=for-the-badge&labelColor=555555" alt="Project page">
-    </a>
+    <a href="https://spira-project.github.io/"><img src="https://img.shields.io/badge/PROJECT%20PAGE-WEBSITE-4f70c9?style=for-the-badge&labelColor=555555" alt="Project page"></a>
     <a href="https://github.com/JK-Liu7/SPIRA/blob/main/LICENSE">
       <img src="https://img.shields.io/badge/LICENSE-Apache%202.0-8059bd?style=for-the-badge&labelColor=555555" alt="License: Apache 2.0">
     </a>

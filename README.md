@@ -5,8 +5,9 @@
   ## Source or Prefix? Retaining What Helps the Target in Autoregressive 3D Medical Image Translation
 
   <p>
-    <!-- Add the arXiv link when available. -->
-    <img src="https://img.shields.io/badge/ARXIV-COMING%20SOON-238b7a?style=for-the-badge&labelColor=555555" alt="arXiv: coming soon">
+    <a href="https://arxiv.org/abs/2611.40158">
+      <img src="https://img.shields.io/badge/ARXIV-2611.40158-238b7a?style=for-the-badge&labelColor=555555" alt="arXiv: 2611.40158">
+    </a>
     <a href="https://spira-project.github.io/"><img src="https://img.shields.io/badge/PROJECT%20PAGE-WEBSITE-4f70c9?style=for-the-badge&labelColor=555555" alt="Project page"></a>
     <a href="https://github.com/JK-Liu7/SPIRA/blob/main/LICENSE">
       <img src="https://img.shields.io/badge/LICENSE-Apache%202.0-8059bd?style=for-the-badge&labelColor=555555" alt="License: Apache 2.0">
@@ -210,4 +211,11 @@ For help with SPIRA, suggestions, or potential research collaborations, please c
 
 ## 🔗 Citation
 
-<!-- Add the BibTeX entry when available. -->
+```bibtex
+@article{liu2026source,
+  title={Source or Prefix? Retaining What Helps the Target in Autoregressive 3D Medical Image Translation},
+  author={Liu, Junkai and Du, Anghong and Wang, Xiyuan and Zhang, Le},
+  journal={arXiv preprint arXiv:2611.40158},
+  year={2026}
+}
+```
